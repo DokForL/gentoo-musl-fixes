@@ -18,6 +18,7 @@ KEYWORDS="~amd64"
 DEPEND="
 	>=dev-qt/qtbase-${QTMIN}:6[dbus,gui,widgets]
 	>=dev-qt/qtdeclarative-${QTMIN}:6
+	>=kde-frameworks/kcolorscheme-${KFMIN}:6
 	>=kde-frameworks/kconfigwidgets-${KFMIN}:6
 	>=kde-frameworks/kcoreaddons-${KFMIN}:6
 	>=kde-frameworks/kdeclarative-${KFMIN}:6
@@ -29,7 +30,12 @@ DEPEND="
 	>=kde-plasma/kdecoration-6.2.90:6
 	>=kde-plasma/libplasma-6.0.0:6
 "
-RDEPEND="${DEPEND}"
+# the QML imports these at run time
+RDEPEND="${DEPEND}
+	>=kde-frameworks/kirigami-${KFMIN}:6
+	>=kde-frameworks/kitemmodels-${KFMIN}:6
+	kde-plasma/plasma-workspace:6
+"
 IUSE="werror"
 
 # current KWin headers need C++20

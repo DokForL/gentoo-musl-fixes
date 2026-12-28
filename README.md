@@ -2,6 +2,8 @@
 
 Ebuilds and patches for Gentoo on musl with LLVM/Clang (amd64, not GCC). They are specific to my system, so use them if your setup matches. Tested on one machine: musl 1.2.6, Plasma 6.7, NVIDIA 595.112.13, RTX 4060.
 
+Needs `dev-vcs/git` and `app-eselect/eselect-repository`. Some packages and patches also need the `guru` overlay.
+
 ```sh
 eselect repository add gentoo-musl-fixes git https://github.com/DokForL/gentoo-musl-fixes.git
 emaint sync -r gentoo-musl-fixes

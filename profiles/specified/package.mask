@@ -1,3 +1,2 @@
-# the NVIDIA fix in this overlay needs these, which Gentoo masks on musl
+# the NVIDIA fix in this overlay needs this, which Gentoo masks on musl
 -x11-drivers/nvidia-drivers
--sys-libs/gcompat
