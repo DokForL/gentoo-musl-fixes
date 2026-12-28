@@ -1,0 +1,48 @@
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+inherit toolchain-funcs
+
+DESCRIPTION="Run NVIDIA's proprietary driver on musl: lock shim, musl loader patches, driver hook"
+HOMEPAGE="https://github.com/chimera-linux/cports/pull/6531"
+S="${WORKDIR}"
+
+LICENSE="BSD-2 MIT"
+SLOT="0"
+KEYWORDS="-* ~amd64"
+
+RDEPEND="
+	dev-util/patchelf
+	sys-apps/file
+	sys-libs/gcompat
+"
+
+pkg_pretend() {
+	use elibc_musl || die "${PN} is only for musl systems"
+}
+
+src_compile() {
+	$(tc-getCC) ${CPPFLAGS} ${CFLAGS} ${LDFLAGS} -Wall -fPIC -shared \
+		-Wl,-soname,libnvcompat.so "${FILESDIR}"/libnvcompat.c -o libnvcompat.so || die
+}
+
+src_install() {
+	dolib.so libnvcompat.so
+
+	# picked up by Portage every time musl is rebuilt or updated
+	insinto /etc/portage/patches/sys-libs/musl
+	doins "${FILESDIR}"/0100-ldso-dynlink-add-ifunc-support.patch
+	doins "${FILESDIR}"/0101-ldso-nvidia-static-tls.patch
+
+	insinto /etc/portage/env/x11-drivers
+	newins "${FILESDIR}"/nvidia-drivers.hook nvidia-drivers
+	insinto /etc/portage/env/sys-libs
+	newins "${FILESDIR}"/gcompat.env gcompat
+}
+
+pkg_postinst() {
+	elog "After a change to this package, rebuild in this order:"
+	elog "  emerge --oneshot sys-libs/musl sys-libs/gcompat x11-drivers/nvidia-drivers"
+}

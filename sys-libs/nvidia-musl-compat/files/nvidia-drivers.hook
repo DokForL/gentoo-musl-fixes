@@ -1,0 +1,18 @@
+# Installed by sys-libs/nvidia-musl-compat: make NVIDIA's glibc libraries load on musl.
+post_src_install() {
+	local map="${T}/nvcompat.map" lib count=0
+	printf '%s\n' \
+		'pthread_mutex_lock nv_pthread_mutex_lock' \
+		'pthread_mutex_timedlock nv_pthread_mutex_timedlock' \
+		'pthread_mutex_trylock nv_pthread_mutex_trylock' > "${map}" || die
+
+	while IFS= read -r -d '' lib; do
+		[[ $(file -b "${lib}") == *"ELF 64-bit"*"shared object"* ]] || continue
+		patchelf --add-needed libgcompat.so.0 --add-needed libnvcompat.so "${lib}" || die "patchelf failed on ${lib}"
+		patchelf --rename-dynamic-symbols "${map}" "${lib}" || die "symbol rename failed on ${lib}"
+		(( ++count ))
+	done < <(find "${ED}" -type f -name '*.so*' -print0)
+
+	(( count > 0 )) || die "no NVIDIA libraries were patched"
+	einfo "Patched ${count} libraries for musl"
+}
