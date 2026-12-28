@@ -1,0 +1,10 @@
+--- a/src/platform/linux/misc.cpp
++++ b/src/platform/linux/misc.cpp
+@@ -19,6 +19,7 @@
+ #include <fstream>
+ #include <iomanip>
+ #include <iostream>
++#include <span>
+ #include <sstream>
+ 
+ // platform includes

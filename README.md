@@ -2,7 +2,7 @@
 
 The Gentoo Musl Fixes & Patches Overlay. It contains very specific ebuilds and patches that are system specific. Use it if the fixes match your current setup.
 
-For **musl** on amd64. Tested on one machine: musl 1.2.6, KDE Plasma 6.7, NVIDIA 595.112.13, GeForce RTX 4060.
+It is for musl on amd64 with LLVM/Clang, not for GCC systems. Tested on one machine: musl 1.2.6, KDE Plasma 6.7, NVIDIA 595.112.13, GeForce RTX 4060.
 
 ## Add it
 
@@ -11,11 +11,63 @@ eselect repository add gentoo-musl-fixes git https://github.com/DokForL/gentoo-m
 emaint sync -r gentoo-musl-fixes
 ```
 
+## LLVM versions
+
+Both packages use Gentoo's `LLVM_SLOT` setting and build with the matching Clang. By default you get the newest stable version your profile selects (23 at the time of writing). Slots 20 to 24 are accepted; only 23 has been tested.
+
+To use another slot for one package:
+
+```sh
+echo 'kde-misc/kwin-effects-better-blur-dx llvm_slot_22 -llvm_slot_23' > /etc/portage/package.use/llvm-slot
+```
+
+LLVM 24 is not released yet and Gentoo masks it. To opt in, also unmask `llvm_slot_24` in `/etc/portage/profile/use.mask` (a line reading `-llvm_slot_24`) and accept keywords for the LLVM 24 packages.
+
+## Profiles (optional)
+
+The overlay has two profiles. `default` holds general patches that should work on any musl/LLVM system. `specified` includes `default` and adds my personal choices, which you may or may not want. It follows my own system and the problems I run into, so it can change at any time.
+
+Both are built on Gentoo's `default/linux/amd64/23.0/musl/llvm` (OpenRC) and use the distribution's LLVM, currently 23. The packages work without either profile.
+
+`default` patches these packages if you install them:
+
+- `app-shells/dash`: a use-after-free when locale variables change
+- `kde-plasma/layer-shell-qt`: popup handling with libc++
+- `net-misc/sunshine`: a missing C++ include
+- `sys-apps/mission-center`: dynamic linking on musl
+
+`specified` also:
+
+- turns `werror` on for this overlay's packages
+- unmasks the NVIDIA driver and `gcompat`, so you can skip that step below
+- patches the login behaviour of ReGreet and gtkgreet
+- patches an NVIDIA HDR colour fallback
+
+A patch that no longer applies to a newer version is skipped with a warning.
+
+```sh
+eselect profile list
+eselect profile set gentoo-musl-fixes:default
+```
+
+Note your current profile first, so you can switch back.
+
+### Taking one patch from `specified`
+
+To use one of these patches while staying on `default`, copy it into your own Portage configuration:
+
+```sh
+mkdir -p /etc/portage/patches/gui-apps/ReGreet
+cp /var/db/repos/gentoo-musl-fixes/profiles/specified/patches/gui-apps/ReGreet/auto-password-prompt.patch /etc/portage/patches/gui-apps/ReGreet/
+```
+
+Your copy does not update with the overlay, and if it stops applying, the build fails until you update or remove it.
+
 ## sys-libs/nvidia-musl-compat
 
 Lets NVIDIA's proprietary (glibc) driver run on musl. It installs a small lock shim, two musl loader patches (IFUNC and static TLS), a hook that patches the driver libraries at install time, and a `gcompat` commit pin.
 
-**This patches your C library.** A bad musl build can stop the system from booting. Keep a rescue USB and a copy of `/usr/lib/libc.so` first.
+This patches your C library, and a bad musl build can stop the system from booting. Keep a rescue USB and a copy of `/usr/lib/libc.so` first.
 
 Gentoo masks the driver and `gcompat` on musl, and `gcompat` comes from GURU:
 
@@ -49,7 +101,7 @@ emerge --ask kde-misc/kwin-effects-better-blur-dx
 
 Then turn off KWin's own Blur and turn on Better Blur DX in System Settings, Desktop Effects.
 
-## Optional: warnings as errors (`werror`)
+## Warnings as errors (`werror`)
 
 `werror` is a USE flag that treats compiler warnings as errors, which can help improve stability at times. It is off by default.
 

@@ -3,7 +3,9 @@
 
 EAPI=8
 
-inherit toolchain-funcs
+LLVM_COMPAT=( {20..24} )
+
+inherit flag-o-matic llvm-r2 toolchain-funcs
 
 DESCRIPTION="Run NVIDIA's proprietary driver on musl: lock shim, musl loader patches, driver hook"
 HOMEPAGE="https://github.com/chimera-linux/cports/pull/6531"
@@ -19,9 +21,16 @@ RDEPEND="
 	sys-apps/file
 	sys-libs/gcompat
 "
+BDEPEND="$(llvm_gen_dep 'llvm-core/clang:${LLVM_SLOT}')"
 
 pkg_pretend() {
 	use elibc_musl || die "${PN} is only for musl systems"
+}
+
+# build with the clang of the selected LLVM slot
+_use_slot_clang() {
+	export CC="${CHOST}-clang-${LLVM_SLOT}" CXX="${CHOST}-clang++-${LLVM_SLOT}"
+	strip-unsupported-flags
 }
 
 src_prepare() {
@@ -34,6 +43,7 @@ src_prepare() {
 }
 
 src_compile() {
+	_use_slot_clang
 	$(tc-getCC) ${CPPFLAGS} ${CFLAGS} ${LDFLAGS} -Wall $(usev werror -Werror) -fPIC -shared \
 		-Wl,-soname,libnvcompat.so libnvcompat.c -o libnvcompat.so || die
 }

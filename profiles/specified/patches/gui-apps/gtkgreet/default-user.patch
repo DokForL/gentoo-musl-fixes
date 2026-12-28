@@ -1,0 +1,73 @@
+diff -ruN a/gtkgreet/gtkgreet.h b/gtkgreet/gtkgreet.h
+--- a/gtkgreet/gtkgreet.h	2026-12-10 14:23:41.350772262 +0300
++++ b/gtkgreet/gtkgreet.h	2026-12-10 14:23:41.362389232 +0300
+@@ -27,6 +27,7 @@
+     gboolean use_layer_shell;
+ #endif
+     char* command;
++    char* default_username;
+ 
+     char* selected_command;
+     enum QuestionType question_type;
+diff -ruN a/gtkgreet/main.c b/gtkgreet/main.c
+--- a/gtkgreet/main.c	2026-12-10 14:23:41.350772262 +0300
++++ b/gtkgreet/main.c	2026-12-10 14:23:41.363577486 +0300
+@@ -5,6 +5,7 @@
+ 
+ #include "window.h"
+ #include "gtkgreet.h"
++#include "actions.h"
+ 
+ #include <glib/gi18n.h>
+ #include <locale.h>
+@@ -14,6 +15,7 @@
+ static char* command = NULL;
+ static char* background = NULL;
+ static char* style = NULL;
++static char* username = NULL;
+ 
+ #ifdef LAYER_SHELL
+ static gboolean use_layer_shell = FALSE;
+@@ -28,6 +30,7 @@
+   { "command", 'c', 0, G_OPTION_ARG_STRING, &command, "Command to run", "sway"},
+   { "background", 'b', 0, G_OPTION_ARG_STRING, &background, "Background image to use", NULL},
+   { "style", 's', 0, G_OPTION_ARG_FILENAME, &style, "CSS style to use", NULL },
++  { "username", 'u', 0, G_OPTION_ARG_STRING, &username, "Pre-fill this user and open on its password prompt", "USER"},
+   { NULL }
+ };
+ 
+@@ -104,6 +107,13 @@
+         gtkgreet_focus_window(gtkgreet, win);
+         window_configure(win);
+     }
++
++    // Start the default user's login right away so the greeter opens on its
++    // password prompt. Cancel (or a failed login) returns to the pre-filled username.
++    struct Window *win = gtkgreet->focused_window;
++    if (gtkgreet->default_username != NULL && win != NULL && win->input_field != NULL) {
++        action_answer_question(NULL, win);
++    }
+ }
+ 
+ static void attach_custom_style(const char* path) {
+@@ -142,6 +152,7 @@
+     gtkgreet->use_layer_shell = use_layer_shell;
+ #endif
+     gtkgreet->command = command;
++    gtkgreet->default_username = username;
+ 
+     if (background != NULL) {
+         gtkgreet->background = gdk_pixbuf_new_from_file(background, &error);
+diff -ruN a/gtkgreet/window.c b/gtkgreet/window.c
+--- a/gtkgreet/window.c	2026-12-10 14:23:41.350772262 +0300
++++ b/gtkgreet/window.c	2026-12-10 14:23:41.363886672 +0300
+@@ -95,6 +95,9 @@
+                 gtk_entry_set_input_purpose((GtkEntry*)ctx->input_field, GTK_INPUT_PURPOSE_PASSWORD);
+                 gtk_entry_set_visibility((GtkEntry*)ctx->input_field, FALSE);
+             }
++            if (type == QuestionTypeInitial && gtkgreet->default_username != NULL) {
++                gtk_entry_set_text((GtkEntry*)ctx->input_field, gtkgreet->default_username);
++            }
+             g_signal_connect(ctx->input_field, "activate", G_CALLBACK(action_answer_question), ctx);
+             gtk_widget_set_size_request(ctx->input_field, 384, -1);
+             gtk_widget_set_halign(ctx->input_field, GTK_ALIGN_END);

@@ -1,0 +1,3 @@
+# warnings are bugs
+sys-libs/nvidia-musl-compat werror
+kde-misc/kwin-effects-better-blur-dx werror

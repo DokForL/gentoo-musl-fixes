@@ -1,0 +1,25 @@
+--- a/src/qwaylandlayersurface.cpp
++++ b/src/qwaylandlayersurface.cpp
+@@ -16,6 +16,7 @@
+ #include <QtWaylandClient/private/qwaylandwindow_p.h>
+ 
+ #include <QGuiApplication>
++#include <qpa/qplatformnativeinterface.h>
+ 
+ namespace LayerShellQt
+ {
+@@ -123,6 +124,14 @@
+ 
+     if (auto role = std::any_cast<::xdg_popup *>(&anyRole)) {
+         get_popup(*role);
++    } else if (popup->window() && popup->window()->window()) {
++        if (auto *role = static_cast<::xdg_popup *>(
++                QGuiApplication::platformNativeInterface()->nativeResourceForWindow(
++                    QByteArrayLiteral("xdg_popup"), popup->window()->window()))) {
++            get_popup(role);
++            return;
++        }
++        qCWarning(LAYERSHELLQT) << "Cannot attach popup of unknown type";
+     } else {
+         qCWarning(LAYERSHELLQT) << "Cannot attach popup of unknown type";
+     }

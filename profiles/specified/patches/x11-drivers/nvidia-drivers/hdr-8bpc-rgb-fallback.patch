@@ -1,0 +1,28 @@
+--- a/kernel-module-source/src/nvidia-modeset/src/nvkms-evo.c
++++ b/kernel-module-source/src/nvidia-modeset/src/nvkms-evo.c
+@@ -7066,9 +7066,11 @@
+ {
+     switch (pDpyColor->bpc) {
+         case NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_BPC_10:
+-            if (pDpyColor->colorimetry == NVKMS_OUTPUT_COLORIMETRY_BT2100) {
+-                return FALSE;
+-            }
++            /*
++             * HDR only needs >= 8 BPC (see GetMinRequiredBpc()), so allow
++             * 10 -> 8 here. Refusing made the caller fall back to YCbCr 4:2:2
++             * when RGB 10 BPC does not fit the DP link (e.g. 1440p165).
++             */
+             /* If we are using YUV420, 8BPC is always supported */
+             if (pDpyColor->format != NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_SPACE_YCbCr420) {
+                 if (!IsColorBpcSupported(pSupportedColorFormats,
+@@ -7080,6 +7082,10 @@
+             pDpyColor->bpc = NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_BPC_8;
+             break;
+         case NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_BPC_8:
++            /* HDR needs >= 8 BPC, so 8 -> 6 is not allowed there */
++            if (pDpyColor->colorimetry == NVKMS_OUTPUT_COLORIMETRY_BT2100) {
++                return FALSE;
++            }
+             /* At depth 18 only RGB and full range are allowed */
+             if (pDpyColor->format == NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_SPACE_RGB) {
+                 if (!IsColorBpcSupported(pSupportedColorFormats,

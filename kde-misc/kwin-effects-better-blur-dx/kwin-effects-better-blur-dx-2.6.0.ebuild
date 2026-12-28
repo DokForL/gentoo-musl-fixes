@@ -3,7 +3,9 @@
 
 EAPI=8
 
-inherit ecm
+LLVM_COMPAT=( {20..24} )
+
+inherit ecm flag-o-matic llvm-r2
 
 DESCRIPTION="Fork of KWin's blur effect with force blur and bug fixes"
 HOMEPAGE="https://github.com/xarblu/kwin-effects-better-blur-dx"
@@ -33,6 +35,18 @@ DEPEND="
 	x11-libs/libxcb
 "
 RDEPEND="${DEPEND}"
+BDEPEND="$(llvm_gen_dep 'llvm-core/clang:${LLVM_SLOT}')"
+
+# build with the clang of the selected LLVM slot
+_use_slot_clang() {
+	export CC="${CHOST}-clang-${LLVM_SLOT}" CXX="${CHOST}-clang++-${LLVM_SLOT}"
+	strip-unsupported-flags
+}
+
+pkg_setup() {
+	llvm-r2_pkg_setup
+	ecm_pkg_setup
+}
 
 src_prepare() {
 	# warning fixes, only for warnings-as-errors builds
@@ -43,6 +57,7 @@ src_prepare() {
 }
 
 src_configure() {
+	_use_slot_clang
 	local mycmakeargs=( -DBBDX_X11=OFF
 		-DCMAKE_COMPILE_WARNING_AS_ERROR=$(usex werror) )
 	ecm_src_configure

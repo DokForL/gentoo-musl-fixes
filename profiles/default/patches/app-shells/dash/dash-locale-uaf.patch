@@ -1,0 +1,29 @@
+--- a/src/var.c
++++ b/src/var.c
+@@ -36,6 +36,7 @@
+ #include <unistd.h>
+ #include <stdio.h>
+ #include <stdlib.h>
++#include <string.h>
+ #ifdef HAVE_PATHS_H
+ #include <paths.h>
+ #endif
+@@ -84,7 +85,17 @@
+ 
+ static void changelocale(const char *val)
+ {
+-	putenv((char *)val);
++	/* putenv() would keep a pointer that setvareq() frees; setenv() copies */
++	const char *eq = strchr(val, '=');
++
++	if (eq) {
++		char *name = savestr(val);
++
++		name[eq - val] = '\0';
++		setenv(name, eq + 1, 1);
++		ckfree(name);
++	} else
++		unsetenv(val);
+ 	setlocale(LC_ALL, nullstr);
+ }
+ 
