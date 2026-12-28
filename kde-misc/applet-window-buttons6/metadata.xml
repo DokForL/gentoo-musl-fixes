@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<upstream>
+		<remote-id type="github">moodyhunter/applet-window-buttons6</remote-id>
+	</upstream>
+	<use>
+		<flag name="werror">Treat compiler warnings as errors and apply the warning fixes in files/werror</flag>
+		<flag name="specified-edits">Apply the overlay author's own changes: Clang from LLVM_SLOT, pinned versions and extra fixes</flag>
+	</use>
+</pkgmetadata>

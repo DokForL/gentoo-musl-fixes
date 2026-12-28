@@ -3,9 +3,7 @@
 
 EAPI=8
 
-LLVM_COMPAT=( {20..24} )
-
-inherit flag-o-matic llvm-r2 toolchain-funcs
+inherit gmf toolchain-funcs
 
 DESCRIPTION="Run NVIDIA's proprietary driver on musl: lock shim, musl loader patches, driver hook"
 HOMEPAGE="https://github.com/chimera-linux/cports/pull/6531"
@@ -21,16 +19,13 @@ RDEPEND="
 	sys-apps/file
 	sys-libs/gcompat
 "
-BDEPEND="$(llvm_gen_dep 'llvm-core/clang:${LLVM_SLOT}')"
 
 pkg_pretend() {
 	use elibc_musl || die "${PN} is only for musl systems"
 }
 
-# build with the clang of the selected LLVM slot
-_use_slot_clang() {
-	export CC="${CHOST}-clang-${LLVM_SLOT}" CXX="${CHOST}-clang++-${LLVM_SLOT}"
-	strip-unsupported-flags
+pkg_setup() {
+	gmf_pkg_setup
 }
 
 src_prepare() {
@@ -43,8 +38,8 @@ src_prepare() {
 }
 
 src_compile() {
-	_use_slot_clang
-	$(tc-getCC) ${CPPFLAGS} ${CFLAGS} ${LDFLAGS} -Wall $(usev werror -Werror) -fPIC -shared \
+	gmf_setup_compiler
+	$(tc-getCC) ${CPPFLAGS} ${CFLAGS} ${LDFLAGS} $(usev werror "-Wall -Werror") -fPIC -shared \
 		-Wl,-soname,libnvcompat.so libnvcompat.c -o libnvcompat.so || die
 }
 
@@ -58,8 +53,11 @@ src_install() {
 
 	insinto /etc/portage/env/x11-drivers
 	newins "${FILESDIR}"/nvidia-drivers.hook nvidia-drivers
-	insinto /etc/portage/env/sys-libs
-	newins "${FILESDIR}"/gcompat.env gcompat
+	# pins gcompat to the tested commit
+	if use specified-edits; then
+		insinto /etc/portage/env/sys-libs
+		newins "${FILESDIR}"/gcompat.env gcompat
+	fi
 }
 
 pkg_postinst() {

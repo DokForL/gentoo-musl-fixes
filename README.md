@@ -11,37 +11,43 @@ eselect repository add gentoo-musl-fixes git https://github.com/DokForL/gentoo-m
 emaint sync -r gentoo-musl-fixes
 ```
 
-## LLVM versions
+## `specified-edits` and compiler caches
 
-Both packages use Gentoo's `LLVM_SLOT` setting and build with the matching Clang. By default you get the newest stable version your profile selects (23 at the time of writing). Slots 20 to 24 are accepted; only 23 has been tested.
+By default the ebuilds behave like Gentoo's: they build with the compiler from your `make.conf` and apply only what a package needs to build and work.
 
-To use another slot for one package:
+The `specified-edits` USE flag adds my own changes:
+
+- builds with the Clang that matches `LLVM_SLOT` (slots 20 to 24, only 23 tested)
+- pins `gcompat` to the commit I tested (`nvidia-musl-compat`)
+- updates old code in the window buttons applet: QML import versions, `foreach` and the legacy `metadata.desktop`
 
 ```sh
-echo 'kde-misc/kwin-effects-better-blur-dx llvm_slot_22 -llvm_slot_23' > /etc/portage/package.use/llvm-slot
+echo 'sys-libs/nvidia-musl-compat specified-edits' > /etc/portage/package.use/specified-edits
 ```
 
-LLVM 24 is not released yet and Gentoo masks it. To opt in, also unmask `llvm_slot_24` in `/etc/portage/profile/use.mask` (a line reading `-llvm_slot_24`) and accept keywords for the LLVM 24 packages.
+LLVM 24 is not released yet and Gentoo masks it. To use it, also put `-llvm_slot_24` in `/etc/portage/profile/use.mask` and accept keywords for the LLVM 24 packages.
+
+The ebuilds use a compiler cache if you have set one up: `ccache` through `FEATURES=ccache`, or `sccache` through `SCCACHE_DIR`. `ccache` has not been tested.
 
 ## Profiles (optional)
 
-The overlay has two profiles. `default` holds general patches that should work on any musl/LLVM system. `specified` includes `default` and adds my personal choices, which you may or may not want. It follows my own system and the problems I run into, so it can change at any time.
+The overlay has two profiles. `default` builds upstream source, changed only to fix errors that come from the musl/LLVM setup. Anything that changes a version is experimental, may not work on every system, and is left to `specified`. `specified` includes `default` and adds my personal choices, which you may or may not want. It follows my own system and the problems I run into, so it can change at any time.
 
-Both are built on Gentoo's `default/linux/amd64/23.0/musl/llvm` (OpenRC) and use the distribution's LLVM, currently 23. The packages work without either profile.
+Both are built on Gentoo's `default/linux/amd64/23.0/musl/llvm` (OpenRC) and use the distribution's LLVM, currently 23. The packages build without either profile.
 
 `default` patches these packages if you install them:
 
 - `app-shells/dash`: a use-after-free when locale variables change
-- `kde-plasma/layer-shell-qt`: popup handling with libc++
 - `net-misc/sunshine`: a missing C++ include
 - `sys-apps/mission-center`: dynamic linking on musl
 
 `specified` also:
 
-- turns `werror` on for this overlay's packages
+- turns `specified-edits` on for this overlay's packages, and `werror` where a package has it
 - unmasks the NVIDIA driver and `gcompat`, so you can skip that step below
 - patches the login behaviour of ReGreet and gtkgreet
 - patches an NVIDIA HDR colour fallback
+- patches popup handling in `layer-shell-qt`
 
 A patch that no longer applies to a newer version is skipped with a warning.
 
@@ -65,7 +71,7 @@ Your copy does not update with the overlay, and if it stops applying, the build 
 
 ## sys-libs/nvidia-musl-compat
 
-Lets NVIDIA's proprietary (glibc) driver run on musl. It installs a small lock shim, two musl loader patches (IFUNC and static TLS), a hook that patches the driver libraries at install time, and a `gcompat` commit pin.
+Lets NVIDIA's proprietary (glibc) driver run on musl. It installs a small lock shim, two musl loader patches (IFUNC and static TLS) and a hook that patches the driver libraries at install time. With `specified-edits` it also pins `gcompat`, which is the only `gcompat` version tested.
 
 This patches your C library, and a bad musl build can stop the system from booting. Keep a rescue USB and a copy of `/usr/lib/libc.so` first.
 
@@ -101,13 +107,22 @@ emerge --ask kde-misc/kwin-effects-better-blur-dx
 
 Then turn off KWin's own Blur and turn on Better Blur DX in System Settings, Desktop Effects.
 
+## kde-misc/applet-window-buttons6
+
+[Window buttons](https://github.com/moodyhunter/applet-window-buttons6) for a Plasma 6 panel. It is always built as C++20, which current KWin headers need. With `werror` on, it also applies fixes for the deprecation and CMake warnings.
+
+```sh
+echo 'kde-misc/applet-window-buttons6 ~amd64' > /etc/portage/package.accept_keywords/window-buttons
+emerge --ask kde-misc/applet-window-buttons6
+```
+
 ## Warnings as errors (`werror`)
 
 `werror` is a USE flag that treats compiler warnings as errors, which can help improve stability at times. It is off by default.
 
 Why have it? Because it's fun to fix stuff, and it's my overlay after all.
 
-With the flag on, a package also applies any warning-fix patches in its `files/werror/` directory. Normal builds skip them. There are none yet: the current code builds without warnings on the tested setup. A newer compiler can add warnings and stop the build.
+All three packages have it. With the flag on, a package also applies any warning-fix patches in its `files/werror/` directory. Normal builds skip them. There are none yet: the current code builds without warnings on the tested setup. A newer compiler can add warnings and stop the build.
 
 ```sh
 echo 'sys-libs/nvidia-musl-compat werror' > /etc/portage/package.use/werror

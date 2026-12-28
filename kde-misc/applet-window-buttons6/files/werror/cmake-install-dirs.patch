@@ -1,0 +1,19 @@
+--- a/CMakeLists.txt	2026-12-28 12:32:53.060263360 +0300
++++ b/CMakeLists.txt	2026-12-28 12:32:53.060325668 +0300
+@@ -12,6 +12,8 @@
+ 
+ find_package(ECM ${KF6_MIN_VERSION} REQUIRED NO_MODULE)
+ set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH} ${ECM_KDE_MODULE_DIR})
++# before Qt is found, so GNUInstallDirs does not set the install paths first
++include(KDEInstallDirs)
+ 
+ find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED NO_MODULE COMPONENTS Gui Qml Quick)
+ find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS CoreAddons Declarative Package Svg)
+@@ -21,7 +23,6 @@
+ include(ECMFindQmlModule)
+ include(CheckIncludeFiles)
+ include(KDECMakeSettings)
+-include(KDEInstallDirs)
+ 
+ set(KDecoration3_VERSION_MAJOR ${KDecoration3_VERSION_MAJOR})
+ set(KDecoration3_VERSION_MINOR ${KDecoration3_VERSION_MINOR})

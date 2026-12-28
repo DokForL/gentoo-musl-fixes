@@ -1,3 +1,4 @@
-# warnings are bugs
-sys-libs/nvidia-musl-compat werror
-kde-misc/kwin-effects-better-blur-dx werror
+# warnings are bugs, and my own changes are on
+sys-libs/nvidia-musl-compat werror specified-edits
+kde-misc/kwin-effects-better-blur-dx werror specified-edits
+kde-misc/applet-window-buttons6 werror specified-edits

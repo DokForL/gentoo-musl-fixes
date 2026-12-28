@@ -1,0 +1,11 @@
+--- a/libappletdecoration/schemesmodel.cpp	2025-02-22 19:59:23.000000000 +0300
++++ b/libappletdecoration/schemesmodel.cpp	2026-12-28 12:37:07.765202031 +0300
+@@ -141,7 +141,7 @@
+                                                                     << "*.COLORS",
+                                                       QDir::Files);
+ 
+-        foreach (QString filename, tempSchemes)
++        for (const QString &filename : std::as_const(tempSchemes))
+         {
+             if (!registeredSchemes.contains(filename))
+             {

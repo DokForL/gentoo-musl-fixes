@@ -1,0 +1,56 @@
+--- a/libappletdecoration/previewbutton.cpp	2026-12-28 12:32:53.058650642 +0300
++++ b/libappletdecoration/previewbutton.cpp	2026-12-28 12:32:53.058782612 +0300
+@@ -477,7 +477,7 @@
+ 
+     //! this a workaround in order to send proper coordinates
+     //! that confirm the button visual coordinates
+-    QMouseEvent e(event->type(), m_visualGeometry.center(), event->button(), event->buttons(), event->modifiers());
++    QMouseEvent e(event->type(), m_visualGeometry.center(), event->globalPosition(), event->button(), event->buttons(), event->modifiers());
+ 
+     QCoreApplication::instance()->sendEvent(m_button, &e);
+ }
+@@ -493,7 +493,7 @@
+ 
+     //! this a workaround in order to send proper coordinates
+     //! that confirm the button visual coordinates
+-    QMouseEvent e(event->type(), inItem ? m_visualGeometry.center() : QPoint(-5, -5), event->button(), event->buttons(), event->modifiers());
++    QMouseEvent e(event->type(), inItem ? m_visualGeometry.center() : QPoint(-5, -5), event->globalPosition(), event->button(), event->buttons(), event->modifiers());
+ 
+     QCoreApplication::instance()->sendEvent(m_button, event);
+ 
+@@ -512,7 +512,7 @@
+ 
+     //! this a workaround in order to send proper coordinates
+     //! that confirm the button visual coordinates
+-    QMouseEvent e(event->type(), m_visualGeometry.center(), event->button(), event->buttons(), event->modifiers());
++    QMouseEvent e(event->type(), m_visualGeometry.center(), event->globalPosition(), event->button(), event->buttons(), event->modifiers());
+ 
+     QCoreApplication::instance()->sendEvent(m_button, &e);
+ }
+@@ -526,7 +526,7 @@
+ 
+     //! this a workaround in order to send proper coordinates
+     //! that confirm the button visual coordinates
+-    QHoverEvent e(event->type(), m_visualGeometry.center(), QPoint(m_visualGeometry.x() + event->position().x(), m_visualGeometry.y() + event->position().y()),
++    QHoverEvent e(event->type(), m_visualGeometry.center(), m_visualGeometry.center(), QPoint(m_visualGeometry.x() + event->position().x(), m_visualGeometry.y() + event->position().y()),
+                   event->modifiers());
+ 
+     QCoreApplication::instance()->sendEvent(m_button, &e);
+@@ -541,7 +541,7 @@
+ 
+     //! this a workaround in order to send proper coordinates
+     //! that confirm the button visual coordinates
+-    QHoverEvent e(event->type(), QPoint(-5, -5), m_visualGeometry.center(), event->modifiers());
++    QHoverEvent e(event->type(), QPoint(-5, -5), QPoint(-5, -5), m_visualGeometry.center(), event->modifiers());
+ 
+     QCoreApplication::instance()->sendEvent(m_button, &e);
+ }
+@@ -561,7 +561,7 @@
+ 
+     //! this a workaround in order to send proper coordinates
+     //! that confirm the button visual coordinates
+-    QHoverEvent e(event->type(), newPos, oldPos, event->modifiers());
++    QHoverEvent e(event->type(), newPos, newPos, oldPos, event->modifiers());
+ 
+     QCoreApplication::instance()->sendEvent(m_button, &e);
+ }

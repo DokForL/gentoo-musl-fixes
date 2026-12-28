@@ -1,0 +1,14 @@
+--- a/libappletdecoration/types.h	2025-02-22 19:59:23.000000000 +0300
++++ b/libappletdecoration/types.h	2026-12-28 11:51:36.947565681 +0300
+@@ -24,9 +24,9 @@
+ #include <QMetaType>
+ #include <QObject>
+ 
+-class Types
++class Types : public QObject
+ {
+-    Q_GADGET
++    Q_OBJECT
+ 
+   public:
+     Types() = delete;

@@ -1,0 +1,22 @@
+--- a/CMakeLists.txt	2026-12-28 12:32:53.054328106 +0300
++++ b/CMakeLists.txt	2026-12-28 12:32:53.054395895 +0300
+@@ -1,7 +1,7 @@
+ cmake_minimum_required(VERSION 3.20 FATAL_ERROR)
+ project(applet_windowbuttons)
+ 
+-set(CMAKE_CXX_STANDARD 14)
++set(CMAKE_CXX_STANDARD 20)
+ set(VERSION 0.12.0)
+ set(AUTHOR "Michail Vourlakos")
+ set(EMAIL "mvourlakos@gmail.com")
+--- a/libappletdecoration/CMakeLists.txt	2026-12-28 12:32:53.055069482 +0300
++++ b/libappletdecoration/CMakeLists.txt	2026-12-28 12:32:53.055131800 +0300
+@@ -9,6 +9,8 @@
+ include(KDEInstallDirs)
+ include(KDECMakeSettings)
+ include(KDECompilerSettings)
++set(CMAKE_CXX_STANDARD 20)
++set(CMAKE_CXX_STANDARD_REQUIRED ON)
+ 
+ set(appletdecoration_SRCS
+     appletdecorationplugin.cpp

@@ -1,0 +1,63 @@
+--- a/package/contents/config/config.qml	2025-02-22 19:59:23.000000000 +0300
++++ b/package/contents/config/config.qml	2026-12-28 12:37:07.761201949 +0300
+@@ -17,8 +17,8 @@
+ *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+ 
+-import QtQuick 2.0
+-import org.kde.plasma.configuration 2.0
++import QtQuick
++import org.kde.plasma.configuration
+ 
+ ConfigModel {
+     ConfigCategory {
+--- a/package/contents/ui/PlasmaTasksModel.qml	2025-02-22 19:59:23.000000000 +0300
++++ b/package/contents/ui/PlasmaTasksModel.qml	2026-12-28 12:37:07.763201989 +0300
+@@ -17,11 +17,11 @@
+ *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+ 
+-import QtQml.Models 2.2
+-import QtQuick 2.7
+-import org.kde.plasma.core 2.0 as PlasmaCore
+-import org.kde.plasma.plasmoid 2.0
+-import org.kde.taskmanager 0.1 as TaskManager
++import QtQml.Models
++import QtQuick
++import org.kde.plasma.core as PlasmaCore
++import org.kde.plasma.plasmoid
++import org.kde.taskmanager as TaskManager
+ 
+ Item {
+     id: plasmaTasksItem
+--- a/package/contents/ui/config/OrderableListView.qml	2025-02-22 19:59:23.000000000 +0300
++++ b/package/contents/ui/config/OrderableListView.qml	2026-12-28 12:37:07.763201989 +0300
+@@ -20,8 +20,8 @@
+ import QtQuick
+ import QtQuick.Controls
+ import QtQuick.Layouts
+-import org.kde.appletdecoration 0.1 as AppletDecoration
+-import org.kde.plasma.core 2.0 as PlasmaCore
++import org.kde.appletdecoration as AppletDecoration
++import org.kde.plasma.core as PlasmaCore
+ 
+ Rectangle {
+     /*Rectangle{
+--- a/libappletdecoration/qml/AuroraeButton.qml	2025-02-22 19:59:23.000000000 +0300
++++ b/libappletdecoration/qml/AuroraeButton.qml	2026-12-28 12:38:53.297358615 +0300
+@@ -17,12 +17,12 @@
+ *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+ 
+-import QtQuick 2.7
++import QtQuick
+ 
+-import org.kde.plasma.plasmoid 2.0
++import org.kde.plasma.plasmoid
+ import org.kde.ksvg as KSvg
+ 
+-import org.kde.appletdecoration 0.1 as AppletDecoration
++import org.kde.appletdecoration as AppletDecoration
+ 
+ MouseArea{
+     id: button

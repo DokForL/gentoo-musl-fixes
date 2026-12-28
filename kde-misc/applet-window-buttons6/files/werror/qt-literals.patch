@@ -1,0 +1,62 @@
+--- a/libappletdecoration/auroraetheme.cpp	2026-12-28 12:32:53.056169177 +0300
++++ b/libappletdecoration/auroraetheme.cpp	2026-12-28 12:32:53.056267003 +0300
+@@ -185,8 +185,8 @@
+ 
+     KSharedConfigPtr rcPtr = KSharedConfig::openConfig(rc);
+ 
+-    const KConfigGroup generalGroup = KConfigGroup(rcPtr, u"General"_qs);
+-    const KConfigGroup layoutGroup = KConfigGroup(rcPtr, u"Layout"_qs);
++    const KConfigGroup generalGroup = KConfigGroup(rcPtr, QStringLiteral("General"));
++    const KConfigGroup layoutGroup = KConfigGroup(rcPtr, QStringLiteral("Layout"));
+ 
+     m_duration = generalGroup.readEntry("Animation", 0);
+     m_buttonWidth = layoutGroup.readEntry("ButtonWidth", 24);
+--- a/libappletdecoration/schemecolors.cpp	2026-12-28 12:32:53.056913959 +0300
++++ b/libappletdecoration/schemecolors.cpp	2026-12-28 12:32:53.056986847 +0300
+@@ -162,7 +162,7 @@
+         if (QFileInfo(settingsFile).exists())
+         {
+             KSharedConfigPtr filePtr = KSharedConfig::openConfig(settingsFile);
+-            KConfigGroup generalGroup = KConfigGroup(filePtr, u"General"_qs);
++            KConfigGroup generalGroup = KConfigGroup(filePtr, QStringLiteral("General"));
+             tempScheme = generalGroup.readEntry("ColorScheme", "BreezeLight");
+         }
+     }
+@@ -195,7 +195,7 @@
+     }
+ 
+     KSharedConfigPtr filePtr = KSharedConfig::openConfig(originalFile);
+-    KConfigGroup generalGroup = KConfigGroup(filePtr, u"General"_qs);
++    KConfigGroup generalGroup = KConfigGroup(filePtr, QStringLiteral("General"));
+ 
+     return generalGroup.readEntry("Name", fileNameNoExt);
+ }
+@@ -208,11 +208,11 @@
+     }
+ 
+     KSharedConfigPtr filePtr = KSharedConfig::openConfig(m_schemeFile);
+-    KConfigGroup wmGroup = KConfigGroup(filePtr, u"WM"_qs);
+-    KConfigGroup selGroup = KConfigGroup(filePtr, u"Colors:Selection"_qs);
+-    KConfigGroup viewGroup = KConfigGroup(filePtr, u"Colors:View"_qs);
++    KConfigGroup wmGroup = KConfigGroup(filePtr, QStringLiteral("WM"));
++    KConfigGroup selGroup = KConfigGroup(filePtr, QStringLiteral("Colors:Selection"));
++    KConfigGroup viewGroup = KConfigGroup(filePtr, QStringLiteral("Colors:View"));
+     // KConfigGroup windowGroup = KConfigGroup(filePtr, "Colors:Window");
+-    KConfigGroup buttonGroup = KConfigGroup(filePtr, u"Colors:Button"_qs);
++    KConfigGroup buttonGroup = KConfigGroup(filePtr, QStringLiteral("Colors:Button"));
+ 
+     if (!m_basedOnPlasmaTheme)
+     {
+--- a/libappletdecoration/themeextended.cpp	2026-12-28 12:32:53.057719657 +0300
++++ b/libappletdecoration/themeextended.cpp	2026-12-28 12:32:53.057790882 +0300
+@@ -109,8 +109,8 @@
+ 
+     if (originalPtr && defaultPtr)
+     {
+-        KConfigGroup normalWindowGroup(originalPtr, u"Colors:Window"_qs);
+-        KConfigGroup defaultWMGroup(defaultPtr, u"WM"_qs);
++        KConfigGroup normalWindowGroup(originalPtr, QStringLiteral("Colors:Window"));
++        KConfigGroup defaultWMGroup(defaultPtr, QStringLiteral("WM"));
+ 
+         defaultWMGroup.writeEntry("activeBackground", normalWindowGroup.readEntry("BackgroundNormal", QColor()));
+         defaultWMGroup.writeEntry("activeForeground", normalWindowGroup.readEntry("ForegroundNormal", QColor()));
