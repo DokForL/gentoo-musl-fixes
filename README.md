@@ -11,6 +11,7 @@ emaint sync -r gentoo-musl-fixes
 
 | Package | What it does |
 |---|---|
+| `app-editors/zed` | Zed editor on musl |
 | `sys-libs/nvidia-musl-compat` | runs NVIDIA's driver on musl |
 | `kde-misc/kwin-effects-better-blur-dx` | better KWin blur |
 | `kde-misc/applet-window-buttons6` | window buttons for a Plasma panel |
@@ -19,7 +20,7 @@ Docs: [packages](docs/packages.md), [USE flags](docs/use-flags.md), [profiles](d
 
 | Folder | Contents |
 |---|---|
-| `kde-misc/`, `sys-libs/` | ebuilds and their patches |
+| `app-editors/`, `kde-misc/`, `sys-libs/` | ebuilds and their patches |
 | `profiles/` | `default` and `specified` |
 | `eclass/` | shared ebuild code |
 | `metadata/` | Portage settings |

@@ -38,3 +38,12 @@ emerge --ask kde-misc/applet-window-buttons6
 ```
 
 Built as C++20, which current KWin headers need.
+
+## app-editors/zed
+
+```sh
+printf '%s\n' 'app-editors/zed ~amd64' '=dev-lang/rust-bin-1.100.0 ~amd64' '=dev-lang/rust-common-1.100.0 ~amd64' > /etc/portage/package.accept_keywords/zed
+emerge --ask app-editors/zed::gentoo-musl-fixes
+```
+
+Either profile unmasks it. No calls or screen sharing (`collab`, untested, needs the `FireBurn` overlay). Needs 20 GB of disk.

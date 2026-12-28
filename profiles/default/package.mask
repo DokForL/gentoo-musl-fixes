@@ -1,0 +1,4 @@
+# Zed needs only this overlay's patch to build on musl, so lift Gentoo's mask.
+# Newer versions are unpatched: raise the limit together with the ebuild.
+-app-editors/zed
+>app-editors/zed-1.33.0-r100

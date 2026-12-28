@@ -4,7 +4,7 @@ Optional. Both build on Gentoo's `default/linux/amd64/23.0/musl/llvm` (OpenRC, L
 
 | Profile | Contents |
 |---|---|
-| `default` | upstream source, changed only for musl/LLVM errors: `dash`, Sunshine, Mission Center |
+| `default` | upstream source, changed only for musl/LLVM errors: `dash`, Sunshine, Mission Center, Zed |
 | `specified` | `default` plus my choices. Experimental, and may change at any time |
 
 `specified` turns on `specified-edits` and `werror`, unmasks the NVIDIA driver and `gcompat`, and patches ReGreet, gtkgreet, `layer-shell-qt` and NVIDIA HDR.
