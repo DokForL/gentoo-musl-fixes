@@ -49,6 +49,18 @@ emerge --ask kde-misc/kwin-effects-better-blur-dx
 
 Then turn off KWin's own Blur and turn on Better Blur DX in System Settings, Desktop Effects.
 
+## Optional: warnings as errors (`werror`)
+
+`werror` is a USE flag that treats compiler warnings as errors, which can help improve stability at times. It is off by default.
+
+Why have it? Because it's fun to fix stuff, and it's my overlay after all.
+
+With the flag on, a package also applies any warning-fix patches in its `files/werror/` directory. Normal builds skip them. There are none yet: the current code builds without warnings on the tested setup. A newer compiler can add warnings and stop the build.
+
+```sh
+echo 'sys-libs/nvidia-musl-compat werror' > /etc/portage/package.use/werror
+```
+
 ## Credits
 
 - Lock shim and static TLS patch: [Chimera Linux cports PR 6531](https://github.com/chimera-linux/cports/pull/6531) (BSD-2-Clause). The TLS patch has two local fixes, described in its header.

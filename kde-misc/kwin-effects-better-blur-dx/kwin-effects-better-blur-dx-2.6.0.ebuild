@@ -11,6 +11,7 @@ SRC_URI="https://github.com/xarblu/${PN}/archive/refs/tags/v${PV}.tar.gz -> ${P}
 
 LICENSE="GPL-3"
 SLOT="0"
+IUSE="werror"
 KEYWORDS="~amd64"
 
 # compiled against KWin's private ABI: rebuild after every kde-plasma/kwin update
@@ -33,7 +34,16 @@ DEPEND="
 "
 RDEPEND="${DEPEND}"
 
+src_prepare() {
+	# warning fixes, only for warnings-as-errors builds
+	if use werror && [[ -d ${FILESDIR}/werror ]]; then
+		eapply "${FILESDIR}"/werror
+	fi
+	ecm_src_prepare
+}
+
 src_configure() {
-	local mycmakeargs=( -DBBDX_X11=OFF )
+	local mycmakeargs=( -DBBDX_X11=OFF
+		-DCMAKE_COMPILE_WARNING_AS_ERROR=$(usex werror) )
 	ecm_src_configure
 }

@@ -11,6 +11,7 @@ S="${WORKDIR}"
 
 LICENSE="BSD-2 MIT"
 SLOT="0"
+IUSE="werror"
 KEYWORDS="-* ~amd64"
 
 RDEPEND="
@@ -23,9 +24,18 @@ pkg_pretend() {
 	use elibc_musl || die "${PN} is only for musl systems"
 }
 
+src_prepare() {
+	cp "${FILESDIR}"/libnvcompat.c . || die
+	# warning fixes, only for warnings-as-errors builds
+	if use werror && [[ -d ${FILESDIR}/werror ]]; then
+		eapply "${FILESDIR}"/werror
+	fi
+	eapply_user
+}
+
 src_compile() {
-	$(tc-getCC) ${CPPFLAGS} ${CFLAGS} ${LDFLAGS} -Wall -fPIC -shared \
-		-Wl,-soname,libnvcompat.so "${FILESDIR}"/libnvcompat.c -o libnvcompat.so || die
+	$(tc-getCC) ${CPPFLAGS} ${CFLAGS} ${LDFLAGS} -Wall $(usev werror -Werror) -fPIC -shared \
+		-Wl,-soname,libnvcompat.so libnvcompat.c -o libnvcompat.so || die
 }
 
 src_install() {
